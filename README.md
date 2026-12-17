@@ -1,49 +1,48 @@
-# makehuman-js
+# @tacman/human-three
 
-A library that builds human models in the browser.
+An experimental ES module for Three.js 0.187.x. Use a Blender GLB for a finished character or build an editable body from makehuman-data 0.0.2. No framework or build step is required.
 
-A live demo (NSFW while loading) is available at [mhwebui.wassname.com](http://mhwebui.wassname.com/)
+## Install from the fork
 
-An an example of how to use this library is in the [example repository](https://github.com/makehuman-js/makehuman-js-example).
+```sh
+npm install github:tacman/makehuman-js three@0.187.0
+```
 
-![](docs/images/ui-screenshot.png)
+## Blender
 
-# Status
+Export a character as glTF Binary (.glb) with its rig, materials and animation clips. Serve the file from your application. The loader also accepts an ArrayBuffer or a configured GLTFLoader as the second argument for compressed assets.
 
-This is a alpha product.
+```js
+import { loadGLB } from '@tacman/human-three'
 
-# Usage
+const { scene: actor, animations } = await loadGLB('/characters/actor.glb')
+scene.add(actor)
+```
 
-An example of how to use the library is available at [makehuman-js/makehuman-js-example](https://github.com/makehuman-js/makehuman-js-example).
+The host owns the Three.js scene, animation mixer, render loop and resource disposal. No Blender add-on or commercial content is included.
 
-# Tests
+## Editable MakeHuman body
 
-- clone
-- `npm install`
-- `npm test` (or on windows use `npm run test_windows`)
-- this will launch a browser which will run mocha unit tests
+Install makehuman-data@0.0.2 separately. Serve its public/data directory at /data/ and its src/json/targets/target-list.json at /target-list.json. The default body has a neutral material. Pass a Three.js material as the second argument to loadHuman or createHuman to customize it.
 
-# Questions
+```js
+import { loadHuman } from '@tacman/human-three'
 
-Please log issues on github and ask questions on stackoverflow. Otherwise questions can be sent to "makehuman.js at wassname dot org".
+const { mesh, bindTargets } = await loadHuman('/data/')
+scene.add(mesh)
 
-# Contributing
+// Optional. The binary is about 138 MiB. Load once and reuse.
+const manifest = await fetch('/target-list.json').then(r => r.json())
+const binary = await fetch('/data/targets/targets.bin').then(r => r.arrayBuffer())
+const apply = bindTargets(manifest, binary)
+apply({ 'data/targets/chin/chin-triangle.target': 0.5 })
+apply() // reset to rest shape
+```
 
-We welcome contributions as pull request or issues reporting issues you might come across. All contributors of code must agree to the licensing terms.
+Each call replaces all weights. Use createHuman(modelJSON, material) for data already in memory. The importer expects the bundled quad format, binds the original skeleton and omits helper faces. Morphing changes vertices only. It does not refit joints, generate clothes, or implement the old high-level modifiers, proxy, pose and URL APIs.
 
-# Acknowledgement
+## Development and origins
 
-This browser software is inspired by the desktop python software makehuman.org. It also depends on a makehuman-data package which provides data from makehuman. Thanks to major contributors to makehuman who can be found [here](http://www.makehuman.org/halloffame.php) and all the minor contributions.
+Use Node 22+ and run `npm ci` then `npm test`. Tests use the original model and target data. Only runtime code and documentation ship in the npm archive.
 
-
-# Licensing
-
-(This license is for the makehuman-js code, outputs are CC0, the data/models remain under the makehuman project licence)
-
-Copyright 2016-2017 Mike Clark (wassname)
-
-It is open source and free to use as it is licensed under the AGPLv3.
-
-Alternative commercial license terms are available from if you wish to redistribute it as part of a proprietary closed source product or deliver software software-as-a-service (SaaS) using it as part of a proprietary closed source service.
-
-Projects or startups in the first two years or making under $2000/year, get a free commercial license. Just message me and let me know your using it.
+This rewrite derives from [makehuman-js](https://github.com/makehuman-js/makehuman-js), copyright 2016–2017 Mike Clark (wassname), under [AGPLv3](https://www.gnu.org/licenses/agpl-3.0.html). See [legacy](legacy/) for the original browser code, credits and licensing notes. Model data and Blender assets have separate terms.
