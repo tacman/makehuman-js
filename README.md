@@ -2,7 +2,21 @@
 
 An experimental ES module for Three.js 0.187.x. Use a Blender GLB for a finished character or build an editable body from makehuman-data 0.0.2. No framework or build step is required.
 
-## Install from the fork
+This fork targets the open-source **MakeHuman** ecosystem. Human Generator 3D (HumGen) is a separate Blender add-on with its own API and assets. This package does not run HumGen or edit its presets.
+
+## Browser installation with Symfony AssetMapper
+
+Copy `runtime/index.js` to `assets/lib/human-three.js` and add these entries to `importmap.php` if absent.
+
+```php
+'@tacman/human-three' => ['path' => './assets/lib/human-three.js'],
+'three' => ['version' => '0.187.0'],
+'three/addons/loaders/GLTFLoader.js' => ['version' => '0.187.0'],
+```
+
+Run `php bin/console importmap:install`. Use the imports below directly in your application module. Node is optional for development tests.
+
+## Optional npm installation from the fork
 
 ```sh
 npm install github:tacman/makehuman-js three@0.187.0
